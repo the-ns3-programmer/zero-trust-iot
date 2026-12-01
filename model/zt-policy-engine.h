@@ -6,9 +6,11 @@
 #include <unordered_set>
 #include <vector>
 #include <map>
-
+#include "ns3/simulator.h"
+#include "ns3/nstime.h"
 #include <ns3/object.h>
 #include <ns3/node.h>
+#include <ns3/traced-callback.h>
 
 #include <cryptopp/rsa.h>
 
@@ -84,6 +86,18 @@ public:
 
   std::string GetPolicyIntegrityHash() const;
 
+  /**
+   * \brief Callback signature for final policy decisions.
+   *
+   * Arguments: source node ID, destination node ID, action,
+   * and true for ALLOW or false for DENY.
+   */
+  typedef void (*PolicyDecisionTracedCallback)(
+      uint32_t srcNodeId,
+      uint32_t dstNodeId,
+      std::string action,
+      bool decision);
+
 private:
   /* ================= EXISTING ================= */
   std::unordered_map<uint32_t, std::string> authTable;
@@ -101,9 +115,13 @@ private:
   /* ================= NEW STORAGE ================= */
   std::vector<RolePolicyRule> m_rules;
 
-  std::map<uint32_t, std::vector<uint64_t>> m_transferHistory;
+  std::map<uint32_t, std::vector<Time>> m_transferHistory;
 
   uint32_t m_policyVersion;
+
+  // Native ns-3 trace source for final policy decisions.
+  TracedCallback<uint32_t, uint32_t, std::string, bool>
+      m_policyDecisionTrace;
 };
 
 } // namespace ns3
